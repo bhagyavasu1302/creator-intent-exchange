@@ -1,0 +1,54 @@
+Metric,Unit,Downside,Base,Upside,Source / assumption
+Reachable followers,people,500000,500000,500000,Illustrative assumption. Deduplicate audience across launch creators.
+Pass join rate,share,1.5%,3%,5%,Illustrative assumption. Share of reachable followers.
+Monthly verified buyer rate,share,3.5%,6%,9%,Illustrative assumption. Share of enrolled members with at least one qualifying order.
+Orders per active buyer,orders,1,1.1,1.2,Illustrative assumption. Measured after cancellations and returns.
+Eligible order value,INR,1800,2400,3000,Illustrative assumption. Merchandise or booking GMV.
+Merchant-funded reward rate,share of GMV,4%,5%,6%,Illustrative assumption. Reward pool funded by merchants.
+Member share,share of pool,55%,50%,50%,Illustrative split assumption.
+Creator share,share of pool,30%,30%,30%,Illustrative split assumption. Assumes all orders carry a qualifying creator.
+Funding gateway fee,share of gross funding,2%,2%,2%,Razorpay published standard domestic reference https://razorpay.com/pricing/. Confirm negotiated terms.
+Tax on gateway fee,share of gateway fee,18%,18%,18%,Published fee example https://razorpay.com/solutions/e-commerce/. No input-credit offset modeled.
+All-in payout fee,INR / payout,8,8,8,Illustrative assumption. Replace with RazorpayX or Oil Payment quote.
+Credits batched per payout,credits / payout,8,8,8,Illustrative assumption. Separate member and creator batches.
+Support and review,INR / order,7,6,5,Illustrative assumption. Includes merchant and member support.
+Residual fraud or refund loss,share of pool,1.5%,0.75%,0.5%,Illustrative assumption. Losses after recovery and net order classification.
+Variable infrastructure & messaging,INR / order,3.5,3,2.5,Illustrative assumption. API compute plus messaging and blended AI expense.
+Fixed monthly operating costs,INR / month,120000,120000,120000,Illustrative pilot payroll allocation and fixed tools.
+Merchant acquisition cost,INR / merchant,6000,6000,6000,Illustrative sales and onboarding expense per acquired merchant.
+Merchant acquisition cost allocation,months,6,6,6,Illustrative planning allocation. Cash may be incurred at launch.
+Active merchant cohort,merchants,20,20,20,Illustrative assumption used to allocate merchant acquisition costs.
+Enrolled members,people,"=ROUNDDOWN(C2*C3,0)","=ROUNDDOWN(D2*D3,0)","=ROUNDDOWN(E2*E3,0)",Calculated from reach and join rate.
+Mean active buyers,people,=C21*C4,=D21*D4,=E21*E4,Expected value. Fractional intermediates are retained.
+Verified orders,orders / month,"=ROUNDDOWN(ROUND(C22*C5,8),0)","=ROUNDDOWN(ROUND(D22*D5,8),0)","=ROUNDDOWN(ROUND(E22*E5,8),0)",Rounded down after applying buyer order frequency.
+Verified GMV,INR / month,=C23*C6,=D23*D6,=E23*E6,"Eligible sale value, outside platform revenue."
+Reward pool per order,INR / order,=C6*C7,=D6*D7,=E6*E7,Merchant-funded acquisition spend before gateway gross-up.
+Member benefit per order,INR / order,=C25*C8,=D25*D8,=E25*E8,Merchant pool share. Model averages can be fractional.
+Creator commission per order,INR / order,=C25*C9,=D25*D9,=E25*E9,Merchant pool share. Model averages can be fractional.
+Platform fee per order,INR / order,=C25-C26-C27,=D25-D26-D27,=E25-E26-E27,Residual share of the pool.
+Gateway funding cost per order,INR / order,=C25/(1-C10*(1+C11))-C25,=D25/(1-D10*(1+D11))-D25,=E25/(1-E10*(1+E11))-E25,Assumes platform absorbs gateway cost to credit the full reward pool.
+Payout cost per order,INR / order,"=C12/C13*(IF(C8>0,1,0)+IF(C9>0,1,0))","=D12/D13*(IF(D8>0,1,0)+IF(D9>0,1,0))","=E12/E13*(IF(E8>0,1,0)+IF(E9>0,1,0))",Amortized across batched credits for each paid party.
+Residual losses per order,INR / order,=C25*C15,=D25*D15,=E25*E15,Expected loss allowance.
+Total variable cost per order,INR / order,=SUM(C29:C31)+C14+C16,=SUM(D29:D31)+D14+D16,=SUM(E29:E31)+E14+E16,"Gateway funding, payouts, losses, support and usage."
+Platform contribution per order,INR / order,=C28-C32,=D28-D32,=E28-E32,Before fixed costs and merchant acquisition allocation.
+Monthly platform fee revenue,INR / month,=C23*C28,=D23*D28,=E23*E28,"Platform revenue assumes net presentation, subject to accounting review."
+Monthly creator earnings,INR / month,=C23*C27,=D23*D27,=E23*E27,Total across the modeled cohort of creators.
+Monthly member benefits,INR / month,=C23*C26,=D23*D26,=E23*E26,Total across the modeled member cohort.
+Monthly contribution,INR / month,=C23*C33,=D23*D33,=E23*E33,Before overhead.
+Monthly merchant acquisition allocation,INR / month,=C18/C19*C20,=D18/D19*D20,=E18/E19*E20,Planning allocation. Excludes unmodeled churn and replacement costs.
+Total modeled monthly overhead,INR / month,=C17+C38,=D17+D38,=E17+E38,Fixed operating costs and merchant acquisition allocation.
+Monthly operating result,INR / month,=C37-C39,=D37-D39,=E37-E39,Before financing and business taxes.
+Break-even verified orders,orders / month,"=IF(C33>0,ROUNDUP(C39/C33,0),""Unavailable"")","=IF(D33>0,ROUNDUP(D39/D33,0),""Unavailable"")","=IF(E33>0,ROUNDUP(E39/E33,0),""Unavailable"")",Static-cost sensitivity. Unavailable when each order loses money.
+Break-even verified GMV,INR / month,"=IF(ISNUMBER(C41),C41*C6,""Unavailable"")","=IF(ISNUMBER(D41),D41*D6,""Unavailable"")","=IF(ISNUMBER(E41),E41*E6,""Unavailable"")",Derived from the minimum whole order count.
+Pool split valid,check,"=IF(AND(C8>=0,C9>=0,C8+C9<=1),""OK"",""Invalid"")","=IF(AND(D8>=0,D9>=0,D8+D9<=1),""OK"",""Invalid"")","=IF(AND(E8>=0,E9>=0,E8+E9<=1),""OK"",""Invalid"")",Validates the editable allocation proportions.
+Goa example GMV,INR,=SUM(C52:C54),=SUM(D52:D54),=SUM(E52:E54),"Illustrative supplied example. Hotel, scooters and activities combined."
+Goa example reward rate,share,5%,5%,5%,Illustrative supplied example. Independent of scenario inputs.
+Goa example member share,share,50%,50%,50%,Illustrative supplied example.
+Goa example creator share,share,30%,30%,30%,Illustrative supplied example.
+Goa example reward pool,INR,=C44*C45,=D44*D45,=E44*E45,Derived from the supplied example assumptions above.
+Goa example member benefit,INR,=C48*C46,=D48*D46,=E48*E46,Derived from the supplied example assumptions above.
+Goa example creator earnings,INR,=C48*C47,=D48*D47,=E48*E47,Derived from the supplied example assumptions above.
+Goa example platform fee,INR,=C48-C49-C50,=D48-D49-D50,=E48-E49-E50,Derived residual before platform expenses.
+Goa hotel accommodation,INR,18000,18000,18000,Illustrative supplied example.
+Goa scooter rental,INR,3000,3000,3000,Illustrative supplied example.
+Goa adventure activities,INR,6000,6000,6000,Illustrative supplied example.
