@@ -55,7 +55,7 @@ class MarketplaceFlow(unittest.TestCase):
                 call(client, "POST", "/auth/otp/request", 204, json={"email": address})
                 call(client, "POST", "/auth/otp/verify", json={"email": address, "code": codes[address]})
             call(member, "PUT", "/config", 403, json={"hold_hours": 0})
-            call(staff, "PUT", "/config", json={"categories": ["Stays"], "markets": ["Goa"], "hold_hours": 0})
+            call(staff, "PUT", "/config", json={"categories": ["Stays"], "markets": ["Goa"], "hold_hours": 0, "demand_min": 2})
             call(creator, "POST", "/pass/me", json={"slug": "goa-community", "name": "Goa community"})
             call(member, "POST", "/community", json={"slug": "goa-community"})
             organization = call(merchant, "POST", "/merchants", json={"name": "Coastal stays"})
@@ -64,7 +64,30 @@ class MarketplaceFlow(unittest.TestCase):
                 "category": "Stays", "market": "Goa", "price": 1800000, "reward": 90000,
                 "budget": 90000, "inventory": 1,
             })
+            request = {
+                "category": "Stays", "market": "Goa", "max_price": 2000000,
+                "description": "Weekend stay", "keep_active": True,
+            }
+            first_request = call(member, "POST", "/intents", json=request)
+            call(member, "POST", "/intents", json=request)
+            self.assertEqual(call(merchant, "GET", "/demand"), [])
+            other_member = TestClient(app)
+            other_email = "other@example.test"
+            call(other_member, "POST", "/auth/otp/request", 204, json={"email": other_email})
+            call(other_member, "POST", "/auth/otp/verify",
+                 json={"email": other_email, "code": codes[other_email]})
+            second_request = call(other_member, "POST", "/intents", json=request)
+            self.assertEqual(call(merchant, "GET", "/demand"),
+                             [{"category": "Stays", "market": "Goa", "count": 2}])
+            call(other_member, "DELETE", f"/intents/{first_request['id']}", 404)
+            call(other_member, "DELETE", f"/intents/{second_request['id']}", 204)
+            self.assertEqual(call(merchant, "GET", "/demand"), [])
+
             call(staff, "POST", f"/offers/{offer['id']}/review", json={"approve": True})
+            call(creator, "POST", "/agency", json={"kind": "category", "value": "Stays"})
+            self.assertEqual(call(member, "GET", "/offers"), [])
+            self.assertEqual(len(call(other_member, "GET", "/offers")), 1)
+            call(creator, "DELETE", "/agency/category/Stays", 204)
             intent = call(member, "POST", "/intents", json={
                 "category": "Stays", "market": "Goa", "max_price": 2000000,
                 "description": "Weekend stay, contact member@example.test", "keep_active": True,
