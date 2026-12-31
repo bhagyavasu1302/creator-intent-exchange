@@ -1,0 +1,24 @@
+name: intent-exchange
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: exchange
+      POSTGRES_PASSWORD: ${IX_POSTGRES_PASSWORD:?set IX_POSTGRES_PASSWORD}
+      POSTGRES_DB: exchange
+    ports:
+      - "127.0.0.1:${IX_DB_PORT:-5543}:5432"
+    volumes:
+      - exchange-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U exchange"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  mail:
+    image: axllent/mailpit
+    ports:
+      - "127.0.0.1:${IX_SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${IX_MAIL_UI_PORT:-8025}:8025"
+volumes:
+  exchange-db:
