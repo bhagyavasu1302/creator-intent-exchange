@@ -2,13 +2,14 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import {
-  ArrowDownRight, ArrowRight, BadgeCheck, Building2, ChevronRight, Compass, KeyRound, LogIn, LogOut, Menu,
+  ArrowDownRight, ArrowRight, BadgeCheck, BookOpen, Building2, ChevronRight, Compass, KeyRound, LogIn, LogOut, Menu,
   MessagesSquare, Settings2, Shield, Sparkles, Ticket, UserRound, Users, Wallet, X, type LucideIcon,
 } from 'lucide-react'
 import { type Account, type Catalog, type Role, ApiError, write } from './api'
 import { Agency, Claims, Community, CreatorPass, Discover, Requests, Rewards } from './member'
 import { ActionForm, Empty, Page, Result, useApi } from './components'
 
+const Library = lazy(() => import('./library'))
 const DemandBank = lazy(() => import('./business').then(module => ({ default: module.DemandBank })))
 const Disputes = lazy(() => import('./business').then(module => ({ default: module.Disputes })))
 const MerchantClaims = lazy(() => import('./business').then(module => ({ default: module.MerchantClaims })))
@@ -41,7 +42,8 @@ const workspaceLinks: { role: Role; title: string; links: NavItem[] }[] = [
     { to: '/staff/settings', label: 'Exchange settings', icon: Settings2 },
   ] },
 ]
-const allLinks = [explore, ...memberLinks, ...workspaceLinks.flatMap(group => group.links)]
+const library = { to: '/library', label: 'Project library', icon: BookOpen }
+const allLinks = [explore, library, ...memberLinks, ...workspaceLinks.flatMap(group => group.links)]
 
 function Navigation({ item, close }: { item: NavItem; close: () => void }) {
   return <NavLink className="nav-link" to={item.to} end={item.to === '/'} onClick={close}>
@@ -88,6 +90,7 @@ export function App() {
       <nav aria-label="Main navigation">
         <p className="nav-caption">MARKETPLACE</p>
         <Navigation item={explore} close={close} />
+        <Navigation item={library} close={close} />
         {account && memberLinks.map(item => <Navigation key={item.to} item={item} close={close} />)}
         {account && workspaceLinks.map(group => {
           const links = account.roles.includes(group.role) ? group.links : group.role === 'staff' ? [] : group.links.slice(0, 1)
@@ -109,7 +112,7 @@ export function App() {
       </header>
       <main id="content" className="content">
         {error && <div className="feedback error" role="alert">{error}</div>}
-        <Result query={config}>{settings => <Suspense fallback={<div className="feedback" role="status">Loading workspace…</div>}><Routes>
+        {/^\/library\/?$/.test(route.pathname) ? <Suspense fallback={<div className="feedback" role="status">Loading library…</div>}><Library /></Suspense> : <Result query={config}>{settings => <Suspense fallback={<div className="feedback" role="status">Loading workspace…</div>}><Routes>
           <Route path="/" element={<Discover config={settings} account={account} signIn={openSignIn} />} />
           <Route path="/pass/:slug" element={<Community account={account} signIn={openSignIn} />} />
           <Route path="/requests" element={gated(<Requests config={settings} />)} />
@@ -127,7 +130,7 @@ export function App() {
           <Route path="/staff/settings" element={gated(<Settings config={settings} />, 'staff')} />
           <Route path="/security" element={gated(<Security />)} />
           <Route path="*" element={<Page label="WORKSPACE" title="Page not found" description="Use the navigation to find your workspace."><Link className="button primary" to="/">Go to Explore</Link></Page>} />
-        </Routes></Suspense>}</Result>
+        </Routes></Suspense>}</Result>}
       </main>
     </div>
     {signIn && <SignIn close={() => setSignIn(false)} />}

@@ -4,6 +4,13 @@ A standalone marketplace for creator communities. Members describe what they nee
 
 ## Run locally
 
+To restore the project from GitHub, clone the repository and open the new folder.
+
+```powershell
+git clone https://github.com/bhagyavasu1302/creator-intent-exchange.git
+Set-Location creator-intent-exchange
+```
+
 Use Python 3.12+, Node.js 22+, and Docker Compose. Copy `.env.example` to `.env`. Set a local PostgreSQL password in both database settings, separate random secrets of at least 32 characters for auth and claims, and your staff email in `IX_BOOTSTRAP_STAFF_EMAILS`.
 
 From the repository root, start the database and local email inbox.
@@ -24,6 +31,22 @@ npm --prefix apps/web run dev
 Open the Vite URL printed in the terminal. Read local OTP mail in Mailpit at http://localhost:8025. Sign in with the configured staff email, then add your first categories and markets under Staff. Use distinct email identities for creator, merchant, and member workflows. Public pass links can be opened before sign-in.
 
 Run a separate worker for claim expiry and reward holds. In PowerShell, use `$env:PYTHONPATH = "apps/api"` and `python -m app.worker` from the repository root. The API initializes the schema at startup. API contracts are available at http://localhost:8000/docs.
+
+## Project library
+
+Open **Project library** from the app sidebar or go to [http://127.0.0.1:5173/library](http://127.0.0.1:5173/library). The library is available before sign-in. The web build includes the documents, downloads, and interactive prototype. The prototype runs inside the library without a separate frontend process or a database.
+
+The same source files and exports are versioned in this repository.
+
+| Resource | Repository file |
+| --- | --- |
+| Setup guide | [README](README.md#run-locally) |
+| Interactive prototype | [Prototype source and walkthrough](apps/prototype/README.md) |
+| Product requirements | [PRD](docs/intent-exchange/prd.md) |
+| Business evaluation | [Business evaluation](docs/intent-exchange/business-evaluation.md) |
+| Unit economics | [Editable CSV model](docs/intent-exchange/unit-economics.csv) |
+| Investor deck | [PDF](docs/intent-exchange/deck/pitch.pdf), [editable PowerPoint](docs/intent-exchange/deck/pitch.pptx), [Marp source](docs/intent-exchange/deck/pitch.md) |
+| API contract | [OpenAPI JSON](contracts/openapi.json) |
 
 ## Providers
 

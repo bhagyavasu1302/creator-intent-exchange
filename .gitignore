@@ -7,3 +7,4 @@ dist/
 *.tsbuildinfo
 .playwright/
 test-results/
+/apps/web/.library-public/
